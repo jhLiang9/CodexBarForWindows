@@ -1,0 +1,35 @@
+<Window x:Class="CodexBar.App.UI.UsagePopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CodexBar.App.UI"
+        Title="CodexBar"
+        Width="320" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False"
+        Topmost="True" ResizeMode="NoResize"
+        Deactivated="OnDeactivated">
+    <Border Background="#FF2D2D2D" CornerRadius="8" Padding="12"
+            BorderBrush="#FF444444" BorderThickness="1">
+        <StackPanel>
+            <!-- Header -->
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="CodexBar" FontWeight="Bold" Foreground="White" FontSize="14" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="LastRefreshLabel" Foreground="#FF888888" FontSize="10"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <Separator Background="#FF444444" Margin="0,0,0,8"/>
+
+            <!-- Provider cards container -->
+            <StackPanel x:Name="ProviderCardsPanel"/>
+
+            <!-- Footer -->
+            <DockPanel Margin="0,8,0,0">
+                <TextBlock x:Name="ErrorCountLabel" Foreground="#FFFF6666" FontSize="10" DockPanel.Dock="Left"/>
+                <Button Content="Refresh" Click="OnRefreshClick" HorizontalAlignment="Right"
+                        Background="#FF3D3D3D" Foreground="White" BorderThickness="0"
+                        Padding="8,3" Cursor="Hand"/>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

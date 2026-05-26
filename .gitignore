@@ -1,0 +1,25 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+## IDE
+.vs/
+.idea/
+*.swp
+
+## Build
+publish/
+*.nupkg
+
+## OS
+Thumbs.db
+.DS_Store
+
+## Secrets (never commit)
+*.pfx
+*.key
+.env

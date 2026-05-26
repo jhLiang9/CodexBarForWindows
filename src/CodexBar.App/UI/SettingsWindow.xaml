@@ -1,0 +1,61 @@
+<Window x:Class="CodexBar.App.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CodexBar Settings" Width="480" Height="420"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF2D2D2D" Foreground="White"
+        ResizeMode="NoResize">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="MainTabs" Grid.Row="1" Background="#FF2D2D2D"
+                    Foreground="White" BorderBrush="#FF444444">
+
+            <!-- Providers Tab -->
+            <TabItem Header="Providers" Background="#FF333333" Foreground="White">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel x:Name="ProvidersPanel"/>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- General Tab -->
+            <TabItem Header="General" Background="#FF333333" Foreground="White">
+                <StackPanel Margin="8">
+                    <TextBlock Text="Refresh interval" Foreground="#FFCCCCCC" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="RefreshIntervalCombo" Width="200" HorizontalAlignment="Left"
+                              SelectionChanged="OnRefreshIntervalChanged">
+                        <ComboBoxItem Content="Manual" Tag="0"/>
+                        <ComboBoxItem Content="Every 1 minute" Tag="1"/>
+                        <ComboBoxItem Content="Every 2 minutes" Tag="2"/>
+                        <ComboBoxItem Content="Every 5 minutes" Tag="5" IsSelected="True"/>
+                        <ComboBoxItem Content="Every 15 minutes" Tag="15"/>
+                    </ComboBox>
+
+                    <Separator Background="#FF444444" Margin="0,12"/>
+
+                    <CheckBox x:Name="AutoStartCheck" Content="Start with Windows"
+                              Foreground="White" Margin="0,4"
+                              Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- About Tab -->
+            <TabItem Header="About" Background="#FF333333" Foreground="White">
+                <StackPanel Margin="8">
+                    <TextBlock Text="CodexBar for Windows" FontWeight="Bold" FontSize="16" Foreground="White" Margin="0,0,0,4"/>
+                    <TextBlock Text="v1.0.0" Foreground="#FF888888" Margin="0,0,0,8"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="#FFCCCCCC" Margin="0,0,0,8"
+                               Text="A system tray app that keeps your AI coding-tool usage limits visible at a glance."/>
+                    <TextBlock Foreground="#FF6699CC">
+                        <Hyperlink NavigateUri="https://github.com/nicepkg/CodexBar-For-Windows"
+                                   RequestNavigate="OnLinkClick">GitHub</Hyperlink>
+                    </TextBlock>
+                    <TextBlock Text="MIT License" Foreground="#FF888888" Margin="0,8,0,0"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
