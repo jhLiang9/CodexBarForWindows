@@ -11,7 +11,7 @@ internal static class CodexRpcClient
         var portFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex", "app-server-port");
         if (!File.Exists(portFile)) return null;
         var text = await File.ReadAllTextAsync(portFile, ct);
-        return int.TryParse(text.Trim(), out var port) ? port : null;
+        return int.TryParse(text.Trim(), out var port) && port is >= 1024 and <= 65535 ? port : null;
     }
 
     public static async Task<JsonElement?> CallAsync(int port, string method, CancellationToken ct)

@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json;
 using CodexBar.Core.Models;
 using CodexBar.Core.Providers;
@@ -27,17 +26,10 @@ public sealed class CursorProvider : IProvider
 
         try
         {
-            var handler = new HttpClientHandler();
-            var cookieContainer = new CookieContainer();
-            foreach (var c in _cookies)
-                cookieContainer.Add(new Cookie(c.Name, c.Value, c.Path, c.Domain));
-
-            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
-
             var request = new HttpRequestMessage(HttpMethod.Get, "https://api2.cursor.sh/usage");
             request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Name}={c.Value}")));
 
-            var response = await http.SendAsync(request, ct);
+            var response = await Http.SendAsync(request, ct);
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync(ct);

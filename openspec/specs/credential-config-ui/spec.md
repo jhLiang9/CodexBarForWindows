@@ -31,6 +31,13 @@
 - **WHEN** 用户在 15 分钟内未完成浏览器验证
 - **THEN** 系统停止轮询，显示 "授权超时，请重试"
 
+### Requirement: Copilot OAuth token 存储
+CopilotProvider 的 OAuth token SHALL 通过 `SetOAuthToken(string)` 方法设置，不 SHALL 通过 public 属性暴露。StoredToken SHALL 为 private。
+
+#### Scenario: 外部设置 Copilot OAuth token
+- **WHEN** SettingsWindow 通过 `SetOAuthToken(token)` 设置 token
+- **THEN** token 存储在 private field 中，FetchAsync 可正常使用
+
 ### Requirement: 配置变更后自动刷新
 凭据配置成功后，系统 SHALL 自动触发 RefreshScheduler.RefreshOnceAsync 对该 Provider 执行一次数据拉取。
 

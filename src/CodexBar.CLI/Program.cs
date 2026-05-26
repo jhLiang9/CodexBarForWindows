@@ -1,3 +1,5 @@
+using System.Net;
+using System.Security.Cryptography;
 using System.Text.Json;
 using CommandLine;
 
@@ -166,7 +168,13 @@ class Program
         listener.Prefixes.Add(prefix);
         listener.Start();
 
+        var apiKeyBytes = new byte[32];
+        RandomNumberGenerator.Fill(apiKeyBytes);
+        var apiKey = Convert.ToBase64String(apiKeyBytes);
+        CryptographicOperations.ZeroMemory(apiKeyBytes);
+
         Console.WriteLine($"CodexBar serve listening on {prefix}");
+        Console.WriteLine($"API Key: {apiKey}");
         Console.WriteLine("Press Ctrl+C to stop.");
 
         var serializerOpts = new JsonSerializerOptions { WriteIndented = true };
@@ -178,21 +186,27 @@ class Program
 
             try
             {
+                // Block browser cross-origin requests
+                if (context.Request.Headers["Origin"] != null)
+                {
+                    await WriteJsonResponse(response, 403, new { error = "Forbidden" });
+                    continue;
+                }
+
+                // Validate API key
+                var authHeader = context.Request.Headers["Authorization"];
+                if (authHeader == null || !authHeader.StartsWith("Bearer ") || authHeader["Bearer ".Length..] != apiKey)
+                {
+                    await WriteJsonResponse(response, 401, new { error = "Unauthorized" });
+                    continue;
+                }
+
                 var results = store.GetAll();
-                var json = JsonSerializer.Serialize(results, serializerOpts);
-                var buffer = System.Text.Encoding.UTF8.GetBytes(json);
-                response.ContentType = "application/json";
-                response.ContentLength64 = buffer.Length;
-                await response.OutputStream.WriteAsync(buffer, cts.Token);
+                await WriteJsonResponse(response, 200, results);
             }
-            catch (Exception ex)
+            catch
             {
-                var errorJson = JsonSerializer.Serialize(new { error = ex.Message });
-                var errorBuffer = System.Text.Encoding.UTF8.GetBytes(errorJson);
-                response.StatusCode = 500;
-                response.ContentType = "application/json";
-                response.ContentLength64 = errorBuffer.Length;
-                await response.OutputStream.WriteAsync(errorBuffer, cts.Token);
+                await WriteJsonResponse(response, 500, new { error = "Internal server error" });
             }
             finally
             {
@@ -208,6 +222,16 @@ class Program
     {
         if (meter == null) return "—";
         return $"{meter.Percentage:F0}% ({meter.ResetLabel})";
+    }
+
+    static async Task WriteJsonResponse(HttpListenerResponse response, int statusCode, object data)
+    {
+        var json = JsonSerializer.Serialize(data);
+        var buffer = System.Text.Encoding.UTF8.GetBytes(json);
+        response.StatusCode = statusCode;
+        response.ContentType = "application/json";
+        response.ContentLength64 = buffer.Length;
+        await response.OutputStream.WriteAsync(buffer);
     }
 }
 

@@ -28,10 +28,11 @@ public sealed class CopilotProvider : IProvider
 
         try
         {
-            Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-            Http.DefaultRequestHeaders.UserAgent.ParseAdd("CodexBar/1.0");
+            var request = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/copilot_internal/user");
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            request.Headers.UserAgent.ParseAdd("CodexBar/1.0");
 
-            var response = await Http.GetAsync("https://api.github.com/copilot_internal/user", ct);
+            var response = await Http.SendAsync(request, ct);
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 return new UsageResult
                 {
@@ -53,13 +54,13 @@ public sealed class CopilotProvider : IProvider
     private async Task<string?> GetTokenAsync(CancellationToken ct)
     {
         // 1. Check stored OAuth token (injected externally from CredentialStore)
-        if (StoredToken != null) return StoredToken;
+        if (_storedToken != null) return _storedToken;
 
         // 2. Try loading from CredentialStore directly
         var storedToken = LoadTokenFromStore();
         if (storedToken != null)
         {
-            StoredToken = storedToken;
+            _storedToken = storedToken;
             return storedToken;
         }
 
@@ -79,5 +80,7 @@ public sealed class CopilotProvider : IProvider
         catch { return null; }
     }
 
-    public string? StoredToken { get; set; }
+    private string? _storedToken;
+
+    public void SetOAuthToken(string token) => _storedToken = token;
 }

@@ -28,13 +28,15 @@ public abstract class ChromiumCookieImporterBase : ICookieImporter
     public async Task<IReadOnlyList<CookieData>> ImportCookiesAsync(string domain, CancellationToken ct)
     {
         var tempDbPath = await CopyDatabaseToTempAsync(ct);
+        byte[]? encryptionKey = null;
         try
         {
-            var encryptionKey = await GetEncryptionKeyAsync(ct);
+            encryptionKey = await GetEncryptionKeyAsync(ct);
             return ReadCookies(tempDbPath, domain, encryptionKey);
         }
         finally
         {
+            CryptographicOperations.ZeroMemory(encryptionKey);
             if (File.Exists(tempDbPath))
             {
                 File.Delete(tempDbPath);
@@ -197,7 +199,8 @@ public abstract class ChromiumCookieImporterBase : ICookieImporter
         }
         catch (CryptographicException)
         {
-            // If decryption fails, return empty rather than crashing.
+            if (prefix == "v20")
+                System.Diagnostics.Debug.WriteLine("CodexBar: v20 cookie decryption failed — app-bound encryption is not supported");
             return string.Empty;
         }
     }

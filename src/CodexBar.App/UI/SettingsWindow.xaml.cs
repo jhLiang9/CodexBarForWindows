@@ -331,7 +331,7 @@ public sealed partial class SettingsWindow : Window
 
                 // Inject token into CopilotProvider
                 var copilotProvider = _registry.Get("copilot") as CopilotProvider;
-                if (copilotProvider != null) copilotProvider.StoredToken = token;
+                if (copilotProvider != null) copilotProvider.SetOAuthToken(token);
 
                 await _scheduler.RefreshOnceAsync();
                 RefreshCredentialStatus(providerId);
