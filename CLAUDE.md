@@ -50,6 +50,29 @@ CodBar.Tests (xunit — UsageStore, ProviderRegistry, DpapiHelper tests)
 
 **Refresh loop**: `RefreshScheduler` runs concurrent provider fetches on a configurable interval, raising events that `UsageStore` and `TrayIconController` subscribe to.
 
+## Principles
+
+### Think Before Coding
+
+Don't assume. Don't hide confusion. Surface tradeoffs.
+
+- State assumptions explicitly — if uncertain, ask rather than guess
+- Present multiple interpretations — don't pick silently when ambiguity exists
+- Push back when warranted — if a simpler approach exists, say so
+- Stop when confused — name what's unclear and ask for clarification
+
+### Goal-Driven Execution
+
+Define success criteria. Loop until verified.
+
+Transform imperative tasks into verifiable goals:
+
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan with verification at each step. Strong success criteria enable independent execution. Weak criteria ("make it work") require constant clarification.
+
 ## Conventions
 
 - C# style: see `src/.editorconfig` — 4-space indent, expression-bodied members preferred, `var` for apparent types
