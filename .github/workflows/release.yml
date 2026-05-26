@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      - run: dotnet publish src/CodexBar.App/CodexBar.App.csproj -c Release -o ./publish/app
+      - run: dotnet publish src/CodexBar.CLI/CodexBar.CLI.csproj -c Release -o ./publish/cli
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ./publish/app/CodexBar.exe
+            ./publish/cli/codexbar.exe
