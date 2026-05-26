@@ -16,6 +16,8 @@ jobs:
         with:
           dotnet-version: '8.x'
 
+      - run: dotnet format src/CodexBar.sln --verify-no-changes --severity warn
+
       - run: dotnet build src/CodexBar.sln --configuration Release
 
       - run: dotnet test src/CodexBar.sln --configuration Release --no-build

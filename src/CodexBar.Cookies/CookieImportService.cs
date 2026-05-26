@@ -12,8 +12,8 @@ public sealed class CookieImportService
     {
         ICookieImporter importer = browser switch
         {
-            BrowserType.Chrome  => new ChromeCookieImporter(),
-            BrowserType.Edge    => new EdgeCookieImporter(),
+            BrowserType.Chrome => new ChromeCookieImporter(),
+            BrowserType.Edge => new EdgeCookieImporter(),
             BrowserType.Firefox => new FirefoxCookieImporter(),
             _ => throw new ArgumentOutOfRangeException(nameof(browser), browser,
                 $"Unsupported browser type: {browser}"),
