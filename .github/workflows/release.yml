@@ -20,7 +20,7 @@ jobs:
       - run: dotnet publish src/CodexBar.CLI/CodexBar.CLI.csproj -c Release -o ./publish/cli
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             ./publish/app/CodexBar.exe
