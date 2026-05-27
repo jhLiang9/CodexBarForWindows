@@ -41,6 +41,7 @@ CodBar.App (WPF system tray — entry point, single-instance mutex)
 └── UI/SettingsWindow        — tabbed settings (provider creds, general, about)
 
 CodBar.CLI (console app — verbs: usage, cost, config, serve)
+  └── serve command: requires Bearer token auth, blocks browser cross-origin requests
 CodBar.Tests (xunit — UsageStore, ProviderRegistry, DpapiHelper tests)
 ```
 
@@ -79,8 +80,12 @@ For multi-step tasks, state a brief plan with verification at each step. Strong 
 - XAML: 2-space indent
 - Both App and CLI are published as self-contained single-file (`PublishSingleFile=true`, `SelfContained=true`, `RuntimeIdentifier=win-x64`)
 - No cross-platform support — Windows-only APIs (DPAPI, WPF, registry for auto-start)
+- Provider tokens must be set via methods (e.g. `SetOAuthToken`), never exposed as public properties
+- Use `HttpRequestMessage` for per-request headers, never mutate static `HttpClient.DefaultRequestHeaders`
+- Sensitive byte arrays (encryption keys) must be zeroed with `CryptographicOperations.ZeroMemory` after use
 
 ## CI/CD
 
-- **CI** (`.github/workflows/ci.yml`): builds and tests on push to main and PRs, `windows-latest` runner
+- **CI** (`.github/workflows/ci.yml`): format check, build, and test on push to main and PRs, `windows-latest` runner
 - **Release** (`.github/workflows/release.yml`): triggered by `v*.*.*` tags, publishes both exe and creates GitHub Release
+- **Dependabot** (`.github/dependabot.yml`): weekly checks for NuGet and GitHub Actions updates
