@@ -36,7 +36,12 @@ public abstract class ChromiumCookieImporterBase : ICookieImporter
         }
         finally
         {
-            CryptographicOperations.ZeroMemory(encryptionKey);
+            // encryptionKey stays null if GetEncryptionKeyAsync threw before assignment (e.g.
+            // browser not installed). Guarding avoids an NRE that would mask the real error.
+            if (encryptionKey is not null)
+            {
+                CryptographicOperations.ZeroMemory(encryptionKey);
+            }
             if (File.Exists(tempDbPath))
             {
                 File.Delete(tempDbPath);

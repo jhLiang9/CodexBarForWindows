@@ -10,6 +10,7 @@ public sealed partial class App : Application, IDisposable
 {
     private TrayIconController? _trayController;
     private Mutex? _singleInstanceMutex;
+    private bool _ownsMutex;
     private CredentialStore? _credentialStore;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -17,6 +18,7 @@ public sealed partial class App : Application, IDisposable
         base.OnStartup(e);
 
         _singleInstanceMutex = new Mutex(true, "CodexBar_SingleInstance", out var createdNew);
+        _ownsMutex = createdNew;
         if (!createdNew)
         {
             Shutdown();
@@ -54,7 +56,10 @@ public sealed partial class App : Application, IDisposable
     {
         _trayController?.Dispose();
         _credentialStore?.Dispose();
-        _singleInstanceMutex?.ReleaseMutex();
+        // ReleaseMutex throws ApplicationException if this thread doesn't own the mutex — which
+        // is the case in the !createdNew (already-running) branch, where we Shutdown() early.
+        if (_ownsMutex)
+            _singleInstanceMutex?.ReleaseMutex();
         _singleInstanceMutex?.Dispose();
         base.OnExit(e);
     }
@@ -63,7 +68,10 @@ public sealed partial class App : Application, IDisposable
     {
         _trayController?.Dispose();
         _credentialStore?.Dispose();
-        _singleInstanceMutex?.ReleaseMutex();
+        // ReleaseMutex throws ApplicationException if this thread doesn't own the mutex — which
+        // is the case in the !createdNew (already-running) branch, where we Shutdown() early.
+        if (_ownsMutex)
+            _singleInstanceMutex?.ReleaseMutex();
         _singleInstanceMutex?.Dispose();
     }
 }

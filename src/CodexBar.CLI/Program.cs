@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using CommandLine;
 
@@ -193,9 +194,18 @@ class Program
                     continue;
                 }
 
-                // Validate API key
+                // Validate API key using a constant-time comparison to avoid a timing oracle
+                // on the loopback listener (plain != short-circuits on the first differing byte).
                 var authHeader = context.Request.Headers["Authorization"];
-                if (authHeader == null || !authHeader.StartsWith("Bearer ") || authHeader["Bearer ".Length..] != apiKey)
+                var authorized = false;
+                if (authHeader != null && authHeader.StartsWith("Bearer ", StringComparison.Ordinal))
+                {
+                    var expected = Encoding.UTF8.GetBytes(apiKey);
+                    var provided = Encoding.UTF8.GetBytes(authHeader["Bearer ".Length..]);
+                    authorized = provided.Length == expected.Length
+                        && CryptographicOperations.FixedTimeEquals(provided, expected);
+                }
+                if (!authorized)
                 {
                     await WriteJsonResponse(response, 401, new { error = "Unauthorized" });
                     continue;

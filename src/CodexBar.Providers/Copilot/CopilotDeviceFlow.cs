@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 
 namespace CodexBar.Providers.Copilot;
@@ -14,8 +15,14 @@ public static class CopilotDeviceFlow
             ["scope"] = "user"
         });
 
-        Http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-        var response = await Http.PostAsync("https://github.com/login/device/code", content, ct);
+        // Per-request header on the message — never mutate the shared static client's
+        // DefaultRequestHeaders (accumulates across calls and races under concurrency).
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://github.com/login/device/code")
+        {
+            Content = content
+        };
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        var response = await Http.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync(ct);
