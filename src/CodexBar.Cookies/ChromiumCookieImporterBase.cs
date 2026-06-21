@@ -100,10 +100,12 @@ public abstract class ChromiumCookieImporterBase : ICookieImporter
         connection.Open();
 
         using var cmd = connection.CreateCommand();
+        // 精确 host 或其子域：原 LIKE '%domain%' 会子串过宽匹配（如 cursor.shopping、
+        // notcursor.sh.evil.com），把无关域的 cookie 一并发给 api2.cursor.sh（凭据泄漏）。
         cmd.CommandText = @"
             SELECT name, encrypted_value, host_key, path, expires_utc
             FROM cookies
-            WHERE host_key LIKE '%' || @domain || '%'";
+            WHERE host_key = @domain OR host_key LIKE '%.' || @domain";
 
         cmd.Parameters.AddWithValue("@domain", domain);
 

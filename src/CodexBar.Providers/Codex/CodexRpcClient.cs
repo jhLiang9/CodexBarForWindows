@@ -24,11 +24,18 @@ internal static class CodexRpcClient
         var bytes = Encoding.UTF8.GetBytes(request + "\n");
         await stream.WriteAsync(bytes, ct);
 
-        var buffer = new byte[4096];
-        var read = await stream.ReadAsync(buffer, ct);
-        var response = Encoding.UTF8.GetString(buffer, 0, read);
+        // Codex app-server 以换行分帧。单次 ReadAsync 只能拿到 TCP 当前可读字节，
+        // 可能只是部分帧（尤其响应接近或超过一个 MTU 时），导致 JsonDocument.Parse 抛异常、
+        // provider 静默回退到慢速 CLI 路径。按行读取直到取得完整一帧。
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        var response = await reader.ReadLineAsync(ct);
+        if (string.IsNullOrEmpty(response))
+        {
+            return null;
+        }
 
         using var doc = JsonDocument.Parse(response);
-        return doc.RootElement.TryGetProperty("result", out var result) ? result : null;
+        // Clone() 避免 JsonElement 在 using JsonDocument 释放后被访问（ObjectDisposedException）。
+        return doc.RootElement.TryGetProperty("result", out var result) ? result.Clone() : null;
     }
 }
